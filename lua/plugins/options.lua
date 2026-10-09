@@ -1,5 +1,5 @@
 -- Core Neovim options and settings
-vim.g.mapleader = " "
+vim.g.mapleader = "\\"
 
 -- Disable unused built-in plugins to shave startup time
 vim.g.loaded_netrw = 1
