@@ -1,7 +1,6 @@
 -- Colorscheme configuration with auto dark/light mode
 local add, do_now = MiniDeps.add, MiniDeps.now
 local cursor_dark = require "themes.cursor_dark"
-local altura = require "themes.altura"
 
 -- dark mode detection plugin
 add {
@@ -42,23 +41,17 @@ local function load_light()
   apply_theme { style = "light" }
 end
 
-local function load_altura()
-  local palette = altura.read()
-  if not palette then
-    return
-  end
-  local light = palette.mode == "light"
-  vim.env.BAT_THEME = light and "OneHalfLight" or "OneHalfDark"
-  -- onedark reads 'background' but never sets it, and a stale "light" forces its light style.
-  vim.o.background = light and "light" or "dark"
-  apply_theme(altura.options(palette))
-end
+add {
+  source = "folke/tokyonight.nvim",
+  checkout = "cdc07ac78467a233fd62c493de29a17e0cf2b2b6",
+}
 
 do_now(function()
-  -- Under Hyprland the theme script owns day and night, so follow its palette instead of the portal.
-  if altura.read() then
-    load_altura()
-    altura.watch(load_altura)
+  -- Under Hyprland the desktop is always geohot's boring Tokyo Night, so nvim wears the same.
+  if vim.env.HYPRLAND_INSTANCE_SIGNATURE then
+    vim.env.BAT_THEME = "OneHalfDark"
+    vim.o.background = "dark"
+    vim.cmd.colorscheme "tokyonight-night"
     return
   end
 
