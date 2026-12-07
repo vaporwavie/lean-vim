@@ -4,6 +4,34 @@ local function check(condition, message)
   end
 end
 
+local function check_diagnostic_escape()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(buf)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "example" })
+  vim.diagnostic.set(vim.api.nvim_create_namespace "check-diagnostic", buf, {
+    { lnum = 0, col = 0, message = "Example hint", severity = vim.diagnostic.severity.HINT },
+  })
+
+  local editor = vim.api.nvim_get_current_win()
+  local function press(key)
+    vim.api.nvim_feedkeys(vim.keycode(key), "mxt", false)
+  end
+  press "<C-Space>"
+  local float = vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(function(win)
+    return vim.api.nvim_win_get_config(win).relative ~= ""
+  end)
+  check(float, "Ctrl+Space did not open the diagnostic float")
+  check(vim.api.nvim_get_current_win() == editor, "the diagnostic float took focus")
+  press "<Esc>"
+  local closed = vim.wait(500, function()
+    return not vim.api.nvim_win_is_valid(float)
+  end)
+  check(closed, "Escape did not dismiss the diagnostic float")
+  vim.api.nvim_buf_delete(buf, { force = true })
+end
+
+check_diagnostic_escape()
+
 vim.cmd "edit init.lua"
 vim.cmd "setfiletype lua"
 

@@ -29,7 +29,9 @@ vim.opt.incsearch = true
 vim.opt.scrolloff = 8
 vim.opt.linespace = 4
 vim.opt.ruler = false
-vim.opt.cmdheight = 0
+-- Keep the colored statusline off the bottom edge of a Rex pane, where its
+-- background can extend through the padding below the last terminal row.
+vim.opt.cmdheight = (vim.env.TERM_PROGRAM == "rex" or vim.env.TERM == "xterm-rex") and 1 or 0
 vim.opt.ttimeoutlen = 10
 
 -- Pick up edits made outside Neovim (agents, formatters, git) without :e

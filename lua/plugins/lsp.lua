@@ -45,9 +45,25 @@ do_now(function()
     vim.lsp.buf.definition()
   end, { desc = "Go to definition" })
   vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic" })
+  local diagnostic_win
   vim.keymap.set({ "n", "i" }, "<C-Space>", function()
-    vim.diagnostic.open_float(nil, { focus = false, scope = "cursor" })
+    local _, win = vim.diagnostic.open_float { focus = false, scope = "cursor" }
+    diagnostic_win = win or diagnostic_win
   end, { desc = "Show diagnostic at cursor" })
+
+  -- Close the unfocused popup without replacing Escape's usual behavior.
+  local escape = vim.keycode "<Esc>"
+  vim.on_key(function(key, typed)
+    if diagnostic_win and (key == escape or typed == escape) then
+      local win = diagnostic_win
+      diagnostic_win = nil
+      vim.schedule(function()
+        if vim.api.nvim_win_is_valid(win) then
+          vim.api.nvim_win_close(win, true)
+        end
+      end)
+    end
+  end, vim.api.nvim_create_namespace "lean-vim.diagnostic-float")
   -- grn = vim.lsp.buf.rename()
   -- gra = vim.lsp.buf.code_action()
 end)

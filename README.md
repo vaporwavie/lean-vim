@@ -157,6 +157,7 @@ The port of `murphy` theme for [bat][bat] (previews) can be found on the [`murph
 - Normal `gra` - LSP code action.
 - Normal `grn` - LSP rename.
 - Normal `<leader>r` – format the current buffer asynchronously.
+- Normal `Ctrl+Space` – show the diagnostic at the cursor without moving focus; `Esc` dismisses it.
 - Normal `<leader>ld` – fzf-lua diagnostics picker with yank support.
 - Normal `<leader>f` – fzf-lua files.
 - Normal `<leader>s` – fzf-lua document symbols.
